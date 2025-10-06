@@ -8,7 +8,7 @@
 int main(int argc, char *argv[]) {
     rclcpp::init(argc, argv);
 
-    auto camera = std::make_unique<Nyx660Driver>("192.168.1.100");
+    auto camera = std::make_unique<Nyx660Driver>("192.168.1.101");
     auto camera_node = std::make_shared<CameraNode>(std::move(camera), "nyx660");
 
     rclcpp::spin(camera_node);

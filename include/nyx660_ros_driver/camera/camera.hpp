@@ -51,6 +51,8 @@ public:
     explicit IpCamera(std::string ip) : ip_(ip) {};
     virtual ~IpCamera() = default;
 
+    std::string getIp() const { return ip_; }
+
 protected:
     std::string ip_;
 };

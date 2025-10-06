@@ -21,13 +21,49 @@ CameraNode::CameraNode(
         qos
     );
 
+    int status = camera_->Connect();
+    if (status != 0) {
+        RCLCPP_ERROR(this->get_logger(), "Failed to connect to camera: %d", status);
+        throw std::runtime_error("Failed to connect to camera");
+    } else {
+        RCLCPP_INFO(this->get_logger(), "Connected to camera");
+    }
+
     // Synchronous publishing at approximately 20 Hz
     timer_ = this->create_wall_timer(
-        std::chrono::milliseconds(50),
+        std::chrono::milliseconds(10),
         std::bind(&CameraNode::publishFrames, this)
     );
 }
 
-void CameraNode::publishFrames() {
+CameraNode::~CameraNode() {
+    camera_->Disconnect();
+}
 
+void CameraNode::publishFrames() {
+    cv::Mat rgb, depth;
+
+    camera_->GetFrameReady();
+    camera_->GetRgb(rgb);
+    camera_->GetDepth(depth);
+
+    // Convert to ROS messages and publish
+    std_msgs::msg::Header header;
+    header.stamp = this->now();
+    header.frame_id = "camera_link";
+
+    auto rgb_msg = cv_bridge::CvImage(
+        header,
+        "bgr8",
+        rgb
+    ).toImageMsg();
+
+    auto depth_msg = cv_bridge::CvImage(
+        header,
+        "16UC1",
+        depth
+    ).toImageMsg();
+
+    rgb_pub_.publish(rgb_msg);
+    depth_pub_.publish(depth_msg);
 }

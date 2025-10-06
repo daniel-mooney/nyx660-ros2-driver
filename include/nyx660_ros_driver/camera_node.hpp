@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <rclcpp/rclcpp.hpp>
+#include <cv_bridge/cv_bridge.hpp>
 #include <image_transport/image_transport.hpp>
 
 
@@ -19,6 +20,8 @@ public:
         std::unique_ptr<RgbdCamera> camera,
         const std::string &camera_name
     );
+
+    ~CameraNode();
 
 private:
     rclcpp::TimerBase::SharedPtr timer_;

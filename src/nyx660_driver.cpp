@@ -15,8 +15,25 @@ int Nyx660Driver::Connect() {
     // initialise API
     ScStatus status = scInitialize();
     if (status != ScStatus::SC_OK) return status;
+    
 
-    status = scOpenDeviceByIP(ip_.c_str(), &handle_);
+    // status = scOpenDeviceByIP(ip_.c_str(), &handle_);
+    // if (status != ScStatus::SC_OK) return status;
+    uint32_t device_count = 0;
+    status = scGetDeviceCount(&device_count, 3000);
+    if (status != ScStatus::SC_OK) return status;
+
+    ScDeviceInfo *device_info_list = new ScDeviceInfo[device_count];
+    status = scGetDeviceInfoList(device_count, device_info_list);
+    if (status != ScStatus::SC_OK) {
+        delete[] device_info_list;
+        return status;
+    }
+
+    ScDeviceInfo *device_info = &device_info_list[0];
+    status = scOpenDeviceBySN(device_info->serialNumber, &handle_);
+    delete[] device_info_list;
+
     if (status != ScStatus::SC_OK) return status;
 
     status = scStartStream(handle_);
@@ -44,8 +61,13 @@ int Nyx660Driver::Disconnect() {
 }
 
 int Nyx660Driver::GetFrameReady(){
+    uint16_t wait_time = 33; // ms
     last_frame_ready_ = {0};    // reset frame ready object
-    ScStatus status = scGetFrameReady(handle_, 50, &last_frame_ready_);
+    ScStatus status = scGetFrameReady(
+        handle_,
+        wait_time,
+        &last_frame_ready_
+    );
 
     return status;
 }
