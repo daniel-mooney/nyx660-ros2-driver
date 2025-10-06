@@ -7,6 +7,8 @@
     "--pch-storage=memory",
     "--compile-commands-dir=${workspaceFolder}/build/nyx660_ros_driver"
   ],
+  "[cpp]": { "editor.inlayHints.enabled": "off" },
+  "[c]":   { "editor.inlayHints.enabled": "off" },
   "files.watcherExclude": {
     "**/build/**": true,
     "**/install/**": true,

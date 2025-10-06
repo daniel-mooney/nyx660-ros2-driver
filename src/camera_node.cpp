@@ -7,7 +7,10 @@ CameraNode::CameraNode(
     const std::string &camera_name
 ) : rclcpp::Node("camera_node"), camera_(std::move(camera)) {
 
-    auto qos = rclcpp::SensorDataQoS().get_rmw_qos_profile();
+    auto qos = rclcpp::SensorDataQoS(rclcpp::KeepLast(1))
+        .best_effort()
+        .durability_best_available()
+        .get_rmw_qos_profile();
 
     rgb_pub_ = image_transport::create_publisher(
         this,
