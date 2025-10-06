@@ -23,9 +23,9 @@ public:
 
     /**
      * @brief Disconnect from the Nyx 660 camera
-     * @return true if disconnection is successful, false otherwise
+     * @return zero on success, an error code otherwise
      */
-    void Disconnect() override;
+    int Disconnect() override;
 
     /**
      * @brief Prepare the camera to get a new frame
@@ -34,6 +34,8 @@ public:
 
     /**
      * @brief Get an RGB image from the camera
+     * @note This function performs a shallow copy of the image data. Requesting
+     * a new frame will make the previous rgb image data stale.
      * @param rgb The output RGB image
      * @return true if successful, false otherwise
     */
@@ -41,6 +43,8 @@ public:
 
     /**
      * @brief Get a Depth image from the camera
+     * @note This function performs a shallow copy of the image data. Requesting
+     * a new frame will make the previous depth image data stale.
      * @param depth The output depth image
      * @return true if successful, false otherwise
     */
@@ -49,6 +53,9 @@ public:
 private:
     ScDeviceHandle handle_;
     ScFrameReady last_frame_ready_;
+
+    ScFrame rgb_frame_;
+    ScFrame depth_frame_;
 };
 
 #endif // NYX660_DRIVER_HPP

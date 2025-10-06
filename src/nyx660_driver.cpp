@@ -3,20 +3,44 @@
 #include <opencv2/opencv.hpp>
 
 
-Nyx660Driver::Nyx660Driver(std::string ip) : IpCamera(ip), handle_(0) {
-
-}
+Nyx660Driver::Nyx660Driver(std::string ip)
+    : IpCamera(ip)
+    , handle_(0)
+    , last_frame_ready_({0})
+    , rgb_frame_({0}) 
+    , depth_frame_({0})
+{}
 
 int Nyx660Driver::Connect() {
-    ScStatus status = scInitialize();       // initialise API
+    // initialise API
+    ScStatus status = scInitialize();
+    if (status != ScStatus::SC_OK) return status;
 
-    if (status != ScStatus::SC_OK) {
-        return status;
-    }
+    status = scOpenDeviceByIP(ip_.c_str(), &handle_);
+    if (status != ScStatus::SC_OK) return status;
+
+    status = scStartStream(handle_);
+    if (status != ScStatus::SC_OK) return status;
+
+    // Enable frame transformations
+    status = scSetTransformColorImgToDepthSensorEnabled(handle_, true);
+    if (status != ScStatus::SC_OK) return status;
+
+    status = scSetTransformDepthImgToColorSensorEnabled(handle_, true);
+
+    return status;
 }
 
-void Nyx660Driver::Disconnect() {
-    // Implement disconnection logic if needed
+int Nyx660Driver::Disconnect() {
+    ScStatus status = scStopStream(handle_);
+    if (status != ScStatus::SC_OK) return status;
+
+    status = scCloseDevice(&handle_);
+    if (status != ScStatus::SC_OK) return status;
+
+    status = scShutdown();
+
+    return status;
 }
 
 int Nyx660Driver::GetFrameReady(){
@@ -27,9 +51,39 @@ int Nyx660Driver::GetFrameReady(){
 }
 
 int Nyx660Driver::GetRgb(cv::Mat &rgb) {
-    return true;
+    if (last_frame_ready_.color != 1) {
+        return ScStatus::SC_NO_PROPERTY_VALUE_GET;
+    }
+
+    ScStatus status = scGetFrame(handle_, SC_COLOR_FRAME, &rgb_frame_);
+    if (status != ScStatus::SC_OK) return status;
+
+    // Shallow copy to cv::Mat
+    rgb = cv::Mat(
+        rgb_frame_.height,
+        rgb_frame_.width,
+        CV_8UC3,
+        rgb_frame_.pFrameData
+    );
+
+    return status;
 }
 
 int Nyx660Driver::GetDepth(cv::Mat &depth) {
-    return true;
+    if (last_frame_ready_.depth != 1) {
+        return ScStatus::SC_NO_PROPERTY_VALUE_GET;
+    }
+
+    ScStatus status = scGetFrame(handle_, SC_DEPTH_FRAME, &depth_frame_);
+    if (status != ScStatus::SC_OK) return status;
+
+    // Shallow copy to cv::Mat
+    depth = cv::Mat(
+        depth_frame_.height,
+        depth_frame_.width,
+        CV_16UC1,
+        depth_frame_.pFrameData
+    );
+
+    return status;
 }

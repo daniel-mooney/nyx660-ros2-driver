@@ -17,7 +17,12 @@ public:
      * @return zero on success, an error code otherwise
      */
     virtual int Connect() = 0;
-    virtual void Disconnect() = 0;
+
+    /**
+     * @brief Disconnect from the camera
+     * @return zero on success, an error code otherwise
+     */
+    virtual int Disconnect() = 0;
 
     /**
      * @brief Prepare the camera to get a new frame
