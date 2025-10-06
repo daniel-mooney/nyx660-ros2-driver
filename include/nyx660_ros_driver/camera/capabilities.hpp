@@ -12,9 +12,9 @@ struct RgbProvider {
     /**
      * @brief Get an RGB image from the camera
      * @param rgb The output RGB image
-     * @return true if successful, false otherwise
+     * @return zero on success, an error code otherwise
      */
-    virtual bool GetRgb(cv::Mat &rgb) = 0;
+    virtual int GetRgb(cv::Mat &rgb) = 0;
 };
 
 /**
@@ -26,9 +26,9 @@ struct DepthProvider {
     /**
      * @brief Get a Depth image from the camera
      * @param depth The output depth image
-     * @return true if successful, false otherwise
+     * @return zero on success, an error code otherwise
      */
-    virtual bool GetDepth(cv::Mat &depth) = 0;
+    virtual int GetDepth(cv::Mat &depth) = 0;
 };
 
 /**
@@ -40,9 +40,9 @@ struct IrProvider {
     /**
      * @brief Get an Infrared image from the camera
      * @param ir The output infrared image
-     * @return true if successful, false otherwise
+     * @return zero on success, an error code otherwise
      */
-    virtual bool GetIr(cv::Mat &ir) = 0;
+    virtual int GetIr(cv::Mat &ir) = 0;
 };
 
 struct RgbdProvider : public RgbProvider, public DepthProvider {

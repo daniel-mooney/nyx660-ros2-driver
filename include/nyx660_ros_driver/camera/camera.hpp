@@ -11,8 +11,19 @@
 class Camera {
 public:
     virtual ~Camera() = default;
-    virtual bool connect() = 0;
-    virtual void disconnect() = 0;
+
+    /**
+     * @brief Connect to the camera
+     * @return zero on success, an error code otherwise
+     */
+    virtual int Connect() = 0;
+    virtual void Disconnect() = 0;
+
+    /**
+     * @brief Prepare the camera to get a new frame
+     * @return zero on success, an error code otherwise
+     */
+    virtual int GetFrameReady() = 0;
 };
 
 /**
@@ -32,7 +43,7 @@ public:
     * @brief Construct a new Ip Camera object  
     * @param ip The IP address of the camera
     */
-    explicit IpCamera(const char *ip) : ip_(ip) {};
+    explicit IpCamera(std::string ip) : ip_(ip) {};
     virtual ~IpCamera() = default;
 
 protected:

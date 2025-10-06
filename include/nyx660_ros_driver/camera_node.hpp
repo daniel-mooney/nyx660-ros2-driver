@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <rclcpp/rclcpp.hpp>
+#include <image_transport/image_transport.hpp>
 
 
 class CameraNode : public rclcpp::Node {
@@ -20,7 +21,14 @@ public:
     );
 
 private:
+    rclcpp::TimerBase::SharedPtr timer_;
     std::unique_ptr<RgbdCamera> camera_;
+
+    image_transport::Publisher rgb_pub_;
+    image_transport::Publisher depth_pub_;
+
+    // Timer callback to publish frames
+    void publishFrames();
 };
 
 #endif // CAMERA_NODE_HPP
