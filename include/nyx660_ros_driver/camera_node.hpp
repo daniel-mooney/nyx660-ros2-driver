@@ -27,6 +27,7 @@ private:
     rclcpp::TimerBase::SharedPtr timer_;
     std::unique_ptr<RgbdCamera> camera_;
 
+    cv_bridge::CvImage rgb_cvi_, depth_cvi_;
     image_transport::Publisher rgb_pub_;
     image_transport::Publisher depth_pub_;
 

@@ -61,7 +61,7 @@ int Nyx660Driver::Disconnect() {
 }
 
 int Nyx660Driver::GetFrameReady(){
-    uint16_t wait_time = 5; // ms
+    uint16_t wait_time = 15; // ms
     last_frame_ready_ = {0};    // reset frame ready object
     ScStatus status = scGetFrameReady(
         handle_,
