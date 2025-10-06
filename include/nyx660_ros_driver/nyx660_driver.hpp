@@ -1,0 +1,6 @@
+#ifndef NYX660_DRIVER_HPP
+#define NYX660_DRIVER_HPP
+
+
+
+#endif // NYX660_DRIVER_HPP
