@@ -1,0 +1,1 @@
+#include "nyx660_ros_driver/camera_node.hpp"

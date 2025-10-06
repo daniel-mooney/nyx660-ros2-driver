@@ -61,6 +61,7 @@ include_directories(
 add_executable(
   nyx660_driver
   src/main.cpp
+  src/camera_node.cpp
   src/nyx660_driver.cpp
 )
 
