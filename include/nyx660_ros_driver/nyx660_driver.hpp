@@ -4,6 +4,7 @@
 #include "nyx660_ros_driver/camera/camera.hpp"
 #include "nyx660_ros_driver/camera/capabilities.hpp"
 #include <Scepter_api.h>
+#include <string>
 
 namespace cv {class Mat;}
 
@@ -31,6 +32,8 @@ public:
      * @brief Prepare the camera to get a new frame
      */
     int GetFrameReady() override;
+
+    std::string GetDescription() override;
 
     /**
      * @brief Get an RGB image from the camera

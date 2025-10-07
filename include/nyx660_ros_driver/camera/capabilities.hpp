@@ -45,9 +45,4 @@ struct IrProvider {
     virtual int GetIr(cv::Mat &ir) = 0;
 };
 
-struct RgbdProvider : public RgbProvider, public DepthProvider {
-    virtual ~RgbdProvider() = default;
-};
-
-
 #endif // CAPABILITIES_HPP

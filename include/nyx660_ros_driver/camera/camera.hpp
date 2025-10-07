@@ -29,12 +29,14 @@ public:
      * @return zero on success, an error code otherwise
      */
     virtual int GetFrameReady() = 0;
+
+    virtual std::string GetDescription() = 0;
 };
 
 /**
  * @brief A camera that provides both RGB and Depth images
  */
-class RgbdCamera : public Camera, public RgbdProvider {
+class RgbdCamera : public Camera, public RgbProvider, public DepthProvider {
 public:
     virtual ~RgbdCamera() = default;
 };

@@ -33,17 +33,23 @@ int Nyx660Driver::Connect() {
     ScDeviceInfo *device_info = &device_info_list[0];
     status = scOpenDeviceBySN(device_info->serialNumber, &handle_);
     delete[] device_info_list;
-
     if (status != ScStatus::SC_OK) return status;
+
+    status = scSetFrameRate(handle_, 30);
+    if (status != ScStatus::SC_OK) return status;
+
+    // // Don't default to JPEG stream, use uncompressed
+    // status = scSetColorPixelFormat(handle_, SC_PIXEL_FORMAT_BGR_888);
+    // if (status != ScStatus::SC_OK) return status;
 
     status = scStartStream(handle_);
     if (status != ScStatus::SC_OK) return status;
 
-    // Enable frame transformations
-    status = scSetTransformColorImgToDepthSensorEnabled(handle_, true);
-    if (status != ScStatus::SC_OK) return status;
+    // // Enable frame transformations
+    // status = scSetTransformColorImgToDepthSensorEnabled(handle_, true);
+    // if (status != ScStatus::SC_OK) return status;
 
-    status = scSetTransformDepthImgToColorSensorEnabled(handle_, true);
+    // status = scSetTransformDepthImgToColorSensorEnabled(handle_, true);
 
     return status;
 }
@@ -61,7 +67,7 @@ int Nyx660Driver::Disconnect() {
 }
 
 int Nyx660Driver::GetFrameReady(){
-    uint16_t wait_time = 15; // ms
+    uint16_t wait_time = 33; // ms
     last_frame_ready_ = {0};    // reset frame ready object
     ScStatus status = scGetFrameReady(
         handle_,
@@ -70,6 +76,20 @@ int Nyx660Driver::GetFrameReady(){
     );
 
     return status;
+}
+
+std::string Nyx660Driver::GetDescription() {
+    int32_t frame_rate = 0;
+    ScWorkMode mode;
+
+    ScStatus status = scGetFrameRate(handle_, &frame_rate);
+    status = scGetWorkMode(handle_, &mode);
+
+    std::ostringstream description;
+    description 
+        << "Frame Rate: " << frame_rate << " FPS"
+        << ", Work Mode: " << static_cast<int>(mode);
+    return description.str();
 }
 
 int Nyx660Driver::GetRgb(cv::Mat &rgb) {
