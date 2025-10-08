@@ -52,7 +52,35 @@ public:
      * @return true if successful, false otherwise
     */
     int GetDepth(cv::Mat &depth) override;
-    
+
+    /**
+     * @brief Get the RGB camera intrinsics
+     * @param intrinsics The output camera intrinsics
+     * @return zero on success, an error code otherwise
+     */
+    int GetRgbIntrinsics(CameraIntrinsics &intrinsics) override;
+
+    /**
+     * @brief Get the Depth camera intrinsics
+     * @param intrinsics The output camera intrinsics
+     * @return zero on success, an error code otherwise
+     */
+    int GetDepthIntrinsics(CameraIntrinsics &intrinsics) override;
+
+    /**
+     * @brief Get the RGB camera extrinsics
+     * @param extrinsics The output camera extrinsics
+     * @return zero on success, an error code otherwise
+     */
+    int GetRgbExtrinsics(CameraExtrinsics &extrinsics) override;
+
+    /**
+     * @brief Get the Depth camera extrinsics
+     * @param extrinsics The output camera extrinsics
+     * @return zero on success, an error code otherwise
+     */
+    int GetDepthExtrinsics(CameraExtrinsics &extrinsics) override;
+
 private:
     ScDeviceHandle handle_;
     ScFrameReady last_frame_ready_;
