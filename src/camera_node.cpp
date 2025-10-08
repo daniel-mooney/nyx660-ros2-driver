@@ -129,7 +129,10 @@ void CameraNode::InitCameraExtrinsics() {
 
 void CameraNode::InitCameraInfoMessages() {
     CameraIntrinsics rgb_intrinsics;
+    CameraIntrinsics depth_intrinsics;
+
     camera_->GetRgbIntrinsics(rgb_intrinsics);
+    camera_->GetDepthIntrinsics(depth_intrinsics);
 
     // Note: no resolution for depth image, only rgb
     int rgb_width, rgb_height;
@@ -172,6 +175,32 @@ void CameraNode::InitCameraInfoMessages() {
 
     // Fill out Depth camera info message
     depth_info_msg_ = rgb_info_msg_;
+
+    // Distortion model and coefficients
+    depth_info_msg_.distortion_model = "plumb_bob";
+    depth_info_msg_.d = {
+        depth_intrinsics.k1,
+        depth_intrinsics.k2,
+        depth_intrinsics.p1,
+        depth_intrinsics.p2,
+        depth_intrinsics.k3
+    };
+
+    // Intrinsic camera matrix
+    depth_info_msg_.k = {
+        depth_intrinsics.fx, 0.0, depth_intrinsics.cx,
+        0.0, depth_intrinsics.fy, depth_intrinsics.cy,
+        0.0, 0.0, 1.0
+    };
+
+    // Projection matrix
+    depth_info_msg_.p = {
+        depth_intrinsics.fx, 0.0, depth_intrinsics.cx, 0.0,
+        0.0, depth_intrinsics.fy, depth_intrinsics.cy, 0.0,
+        0.0, 0.0, 1.0, 0.0
+    };
+
+    RCLCPP_INFO(this->get_logger(), "Initialized camera info messages");
 }
 
 void CameraNode::PublishFrames() {
