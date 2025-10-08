@@ -39,7 +39,10 @@ private:
     sensor_msgs::msg::CameraInfo depth_info_msg_;
 
     // Timer callback to publish frames
-    void publishFrames();
+    void PublishFrames();
+
+    // Sets up tf extrinsics
+    void InitCameraExtrinsics();
 };
 
 #endif // CAMERA_NODE_HPP

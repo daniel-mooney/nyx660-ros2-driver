@@ -11,8 +11,8 @@ struct CameraIntrinsics {
 };
 
 struct CameraExtrinsics {
-    double rotation[3][3];   // 3x3 rotation matrix
-    double translation[3];   // Translation vector
+    double R[3][3];     // 3x3 rotation matrix
+    double t[3];        // Translation vector
 };
 
 /**

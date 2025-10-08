@@ -181,10 +181,10 @@ int Nyx660Driver::GetRgbExtrinsics(CameraExtrinsics &extrinsics) {
         {0.0, 1.0, 0.0},
         {0.0, 0.0, 1.0}
     };
-    std::memcpy(extrinsics.rotation, identity_rotation, sizeof(identity_rotation));
+    std::memcpy(extrinsics.R, identity_rotation, sizeof(identity_rotation));
 
     double zero_translation[3] = {0.0, 0.0, 0.0};
-    std::memcpy(extrinsics.translation, zero_translation, sizeof(zero_translation));
+    std::memcpy(extrinsics.t, zero_translation, sizeof(zero_translation));
 
     return EXIT_SUCCESS;
 }
@@ -195,8 +195,8 @@ int Nyx660Driver::GetDepthExtrinsics(CameraExtrinsics &extrinsics) {
     ScStatus status = scGetSensorExtrinsicParameters(handle_, &sc_extrinsics);
     if (status != ScStatus::SC_OK) return status;
 
-    std::memcpy(extrinsics.rotation, sc_extrinsics.rotation, sizeof(sc_extrinsics.rotation));
-    std::memcpy(extrinsics.translation, sc_extrinsics.translation, sizeof(sc_extrinsics.translation));
+    std::memcpy(extrinsics.R, sc_extrinsics.rotation, sizeof(sc_extrinsics.rotation));
+    std::memcpy(extrinsics.t, sc_extrinsics.translation, sizeof(sc_extrinsics.translation));
 
     return status;
 }
