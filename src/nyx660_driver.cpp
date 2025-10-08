@@ -129,3 +129,74 @@ int Nyx660Driver::GetDepth(cv::Mat &depth) {
 
     return status;
 }
+
+int Nyx660Driver::GetRgbIntrinsics(CameraIntrinsics &intrinsics) {
+    ScSensorIntrinsicParameters sc_intrinsics;
+
+    ScStatus status = scGetSensorIntrinsicParameters(handle_, SC_COLOR_SENSOR, &sc_intrinsics);
+    if (status != ScStatus::SC_OK) return status;
+
+    intrinsics.fx = sc_intrinsics.fx;
+    intrinsics.fy = sc_intrinsics.fy;
+    intrinsics.cx = sc_intrinsics.cx;
+    intrinsics.cy = sc_intrinsics.cy;
+    intrinsics.k1 = sc_intrinsics.k1;
+    intrinsics.k2 = sc_intrinsics.k2;
+    intrinsics.k3 = sc_intrinsics.k3;
+    intrinsics.k4 = sc_intrinsics.k4;
+    intrinsics.k5 = sc_intrinsics.k5;
+    intrinsics.k6 = sc_intrinsics.k6;
+    intrinsics.p1 = sc_intrinsics.p1;
+    intrinsics.p2 = sc_intrinsics.p2;
+
+    return status;
+}
+
+int Nyx660Driver::GetDepthIntrinsics(CameraIntrinsics &intrinsics) {
+    ScSensorIntrinsicParameters sc_intrinsics;
+
+    ScStatus status = scGetSensorIntrinsicParameters(handle_, SC_TOF_SENSOR, &sc_intrinsics);
+    if (status != ScStatus::SC_OK) return status;
+
+    intrinsics.fx = sc_intrinsics.fx;
+    intrinsics.fy = sc_intrinsics.fy;
+    intrinsics.cx = sc_intrinsics.cx;
+    intrinsics.cy = sc_intrinsics.cy;
+    intrinsics.k1 = sc_intrinsics.k1;
+    intrinsics.k2 = sc_intrinsics.k2;
+    intrinsics.k3 = sc_intrinsics.k3;
+    intrinsics.k4 = sc_intrinsics.k4;
+    intrinsics.k5 = sc_intrinsics.k5;
+    intrinsics.k6 = sc_intrinsics.k6;
+    intrinsics.p1 = sc_intrinsics.p1;
+    intrinsics.p2 = sc_intrinsics.p2;
+
+    return status;
+}
+
+int Nyx660Driver::GetRgbExtrinsics(CameraExtrinsics &extrinsics) {
+    // Camera frame is defined as the color camera frame
+    double identity_rotation[3][3] = {
+        {1.0, 0.0, 0.0},
+        {0.0, 1.0, 0.0},
+        {0.0, 0.0, 1.0}
+    };
+    std::memcpy(extrinsics.rotation, identity_rotation, sizeof(identity_rotation));
+
+    double zero_translation[3] = {0.0, 0.0, 0.0};
+    std::memcpy(extrinsics.translation, zero_translation, sizeof(zero_translation));
+
+    return EXIT_SUCCESS;
+}
+
+int Nyx660Driver::GetDepthExtrinsics(CameraExtrinsics &extrinsics) {
+    ScSensorExtrinsicParameters sc_extrinsics;
+
+    ScStatus status = scGetSensorExtrinsicParameters(handle_, &sc_extrinsics);
+    if (status != ScStatus::SC_OK) return status;
+
+    std::memcpy(extrinsics.rotation, sc_extrinsics.rotation, sizeof(sc_extrinsics.rotation));
+    std::memcpy(extrinsics.translation, sc_extrinsics.translation, sizeof(sc_extrinsics.translation));
+
+    return status;
+}

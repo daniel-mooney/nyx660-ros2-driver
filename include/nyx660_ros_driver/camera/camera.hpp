@@ -5,17 +5,16 @@
 #include <string>
 
 struct CameraIntrinsics {
-    float fx; // Focal length in x
-    float fy; // Focal length in y
-    float cx; // Principal point in x
-    float cy; // Principal point in y
+    double fx, fy;                      // Focal lengths (pixels)
+    double cx, cy;                      // Principal point (pixels)
+    double k1, k2, k3, k4, k5, k6;      // Radial distortion coefficients
+    double p1, p2;                      // Tangential distortion coefficients
 };
 
 struct CameraExtrinsics {
-    float rotation[3][3];   // 3x3 rotation matrix
-    float translation[3];   // Translation vector
+    double rotation[3][3];   // 3x3 rotation matrix
+    double translation[3];   // Translation vector
 };
-
 
 /**
  * @brief Abstract base class for a camera

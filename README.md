@@ -17,5 +17,9 @@ htop
 ros2 param set /your_node compressed_image_transport.jpeg_quality 70
 ```
 
+## Notes
+Camera extrinsics define the transformation from color camera frame to depth camera frame.
+
+
 ## TODO
 - Use params to set things like FPS, resolution, etc.
