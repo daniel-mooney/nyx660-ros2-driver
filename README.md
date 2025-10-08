@@ -18,7 +18,7 @@ ros2 param set /your_node compressed_image_transport.jpeg_quality 70
 ```
 
 ## Notes
-Camera extrinsics define the transformation from color camera frame to depth camera frame.
+Camera extrinsics define the transformation from depth frame to color frame i.e. color frame is the camera frame.
 
 
 ## TODO
