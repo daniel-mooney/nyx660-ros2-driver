@@ -81,6 +81,9 @@ public:
      */
     int GetDepthExtrinsics(CameraExtrinsics &extrinsics) override;
 
+    int GetRgbResolution(int &width, int &height) override;
+    int GetDepthResolution(int &width, int &height) override;
+
 private:
     ScDeviceHandle handle_;
     ScFrameReady last_frame_ready_;

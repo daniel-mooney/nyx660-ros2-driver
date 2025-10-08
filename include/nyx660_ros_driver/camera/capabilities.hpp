@@ -30,6 +30,7 @@ struct RgbProvider {
 
     virtual int GetRgbIntrinsics(CameraIntrinsics &intrinsics) = 0;
     virtual int GetRgbExtrinsics(CameraExtrinsics &extrinsics) = 0;
+    virtual int GetRgbResolution(int &width, int &height) = 0;
 };
 
 /**
@@ -47,6 +48,7 @@ struct DepthProvider {
 
     virtual int GetDepthIntrinsics(CameraIntrinsics &intrinsics) = 0;
     virtual int GetDepthExtrinsics(CameraExtrinsics &extrinsics) = 0;
+    virtual int GetDepthResolution(int &width, int &height) = 0;
 };
 
 /**
@@ -64,6 +66,7 @@ struct IrProvider {
 
     virtual int GetIrIntrinsics(CameraIntrinsics &intrinsics) = 0;
     virtual int GetIrExtrinsics(CameraExtrinsics &extrinsics) = 0;
+    virtual int GetIrResolution(int &width, int &height) = 0;
 };
 
 #endif // CAPABILITIES_HPP

@@ -43,6 +43,12 @@ private:
 
     // Sets up tf extrinsics
     void InitCameraExtrinsics();
+
+    /**
+     * @brief Fills out camera info messages based on camera intrinsics
+     * @note Header for each message still needs to be filled out before publishing
+     */
+    void InitCameraInfoMessages();
 };
 
 #endif // CAMERA_NODE_HPP

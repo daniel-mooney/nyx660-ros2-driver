@@ -9,22 +9,33 @@
 CameraNode::CameraNode(
     std::unique_ptr<RgbdCamera> camera,
     const std::string &camera_name
-) : rclcpp::Node("camera_node"), camera_(std::move(camera)) {
-
-    auto qos = rclcpp::SensorDataQoS().get_rmw_qos_profile();
+) : rclcpp::Node("nyx660"), camera_(std::move(camera)) {
+    // Setup publishers
+    auto qos = rclcpp::SensorDataQoS();
 
     rgb_pub_ = image_transport::create_publisher(
         this,
         camera_name + "/rgb/image_raw",
-        qos
+        qos.get_rmw_qos_profile()
     );
 
     depth_pub_ = image_transport::create_publisher(
         this,
         camera_name + "/depth/image_raw",
+        qos.get_rmw_qos_profile()
+    );
+
+    rgb_info_pub_ = this->create_publisher<sensor_msgs::msg::CameraInfo>(
+        camera_name + "/rgb/camera_info",
         qos
     );
 
+    depth_info_pub_ = this->create_publisher<sensor_msgs::msg::CameraInfo>(
+        camera_name + "/depth/camera_info",
+        qos
+    );
+
+    // Setup camera
     int status = camera_->Connect();
     if (status != 0) {
         RCLCPP_ERROR(this->get_logger(), "Failed to connect to camera: %d", status);
@@ -34,8 +45,8 @@ CameraNode::CameraNode(
     RCLCPP_INFO(this->get_logger(), "Connected to camera");
     RCLCPP_INFO(this->get_logger(), "%s", camera_->GetDescription().c_str());
 
-    // Publish extrinsics
     InitCameraExtrinsics();
+    InitCameraInfoMessages();
 
     // Synchronous publishing at approximately 25 Hz
     timer_ = this->create_wall_timer(
@@ -113,6 +124,54 @@ void CameraNode::InitCameraExtrinsics() {
     RCLCPP_INFO(this->get_logger(), "Published camera extrinsics via TF");
 }
 
+
+void CameraNode::InitCameraInfoMessages() {
+    CameraIntrinsics rgb_intrinsics;
+    camera_->GetRgbIntrinsics(rgb_intrinsics);
+
+    // Note: no resolution for depth image, only rgb
+    int rgb_width, rgb_height;
+    camera_->GetRgbResolution(rgb_width, rgb_height);
+
+    // Fill out RGB camera info message
+    rgb_info_msg_.height = rgb_height;
+    rgb_info_msg_.width = rgb_width;
+
+    // Distortion model and coefficients
+    rgb_info_msg_.distortion_model = "plumb_bob";
+    rgb_info_msg_.d = {
+        rgb_intrinsics.k1,
+        rgb_intrinsics.k2,
+        rgb_intrinsics.p1,
+        rgb_intrinsics.p2,
+        rgb_intrinsics.k3
+    };
+
+    // Intrinsic camera matrix
+    rgb_info_msg_.k = {
+        rgb_intrinsics.fx, 0.0, rgb_intrinsics.cx,
+        0.0, rgb_intrinsics.fy, rgb_intrinsics.cy,
+        0.0, 0.0, 1.0
+    };
+
+    // Rectification matrix (identity for monocular camera)
+    rgb_info_msg_.r = {
+        1.0, 0.0, 0.0,
+        0.0, 1.0, 0.0,
+        0.0, 0.0, 1.0
+    };
+
+    // Projection matrix
+    rgb_info_msg_.p = {
+        rgb_intrinsics.fx, 0.0, rgb_intrinsics.cx, 0.0,
+        0.0, rgb_intrinsics.fy, rgb_intrinsics.cy, 0.0,
+        0.0, 0.0, 1.0, 0.0
+    };
+
+    // Fill out Depth camera info message
+    depth_info_msg_ = rgb_info_msg_;
+}
+
 void CameraNode::PublishFrames() {
     cv::Mat rgb, depth;
 
@@ -121,8 +180,9 @@ void CameraNode::PublishFrames() {
 
     std_msgs::msg::Header header;
     header.stamp = this->now();
-    header.frame_id = "camera_link";
+    header.frame_id = "base_link";
 
+    // Only publish images if we successfully retrieved them
     if (!camera_->GetRgb(rgb)) {
         auto rgb_msg = cv_bridge::CvImage(
             header,
@@ -130,6 +190,10 @@ void CameraNode::PublishFrames() {
             rgb
         ).toImageMsg();
         rgb_pub_.publish(rgb_msg);
+
+        // Update and publish RGB camera info
+        rgb_info_msg_.header = header;
+        rgb_info_pub_->publish(rgb_info_msg_);
     }
 
     if (!camera_->GetDepth(depth)) {
@@ -139,5 +203,9 @@ void CameraNode::PublishFrames() {
             depth
         ).toImageMsg();
         depth_pub_.publish(depth_msg);
+
+        // Update and publish Depth camera info
+        depth_info_msg_.header = header;
+        depth_info_pub_->publish(depth_info_msg_);
     }
 }

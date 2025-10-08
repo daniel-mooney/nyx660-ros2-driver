@@ -200,3 +200,15 @@ int Nyx660Driver::GetDepthExtrinsics(CameraExtrinsics &extrinsics) {
 
     return status;
 }
+
+int Nyx660Driver::GetRgbResolution(int &width, int &height) {
+    ScStatus status = scGetColorResolution(handle_, &width, &height);
+    if (status != ScStatus::SC_OK) return status;
+
+    return status;
+}
+
+int Nyx660Driver::GetDepthResolution(int &width, int &height) {
+    // Not implemented in Scepter API
+    return -1;
+}
