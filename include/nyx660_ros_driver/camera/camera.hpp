@@ -4,6 +4,18 @@
 #include "nyx660_ros_driver/camera/capabilities.hpp"
 #include <string>
 
+struct CameraIntrinsics {
+    float fx; // Focal length in x
+    float fy; // Focal length in y
+    float cx; // Principal point in x
+    float cy; // Principal point in y
+};
+
+struct CameraExtrinsics {
+    float rotation[3][3];   // 3x3 rotation matrix
+    float translation[3];   // Translation vector
+};
+
 
 /**
  * @brief Abstract base class for a camera
@@ -33,10 +45,31 @@ public:
     virtual std::string GetDescription() = 0;
 };
 
+class RgbCamera : public Camera, public RgbProvider {
+public:
+    virtual ~RgbCamera() = default;
+    virtual int GetRgbIntrinsics(CameraIntrinsics &intrinsics) = 0;
+    virtual int GetRgbExtrinsics(CameraExtrinsics &extrinsics) = 0;
+};
+
+class DepthCamera : public Camera, public DepthProvider {
+public:
+    virtual ~DepthCamera() = default;
+    virtual int GetDepthIntrinsics(CameraIntrinsics &intrinsics) = 0;
+    virtual int GetDepthExtrinsics(CameraExtrinsics &extrinsics) = 0;
+};
+
+class IrCamera : public Camera, public IrProvider {
+public:
+    virtual ~IrCamera() = default;
+    virtual int GetIrIntrinsics(CameraIntrinsics &intrinsics) = 0;
+    virtual int GetIrExtrinsics(CameraExtrinsics &extrinsics) = 0;
+};
+
 /**
  * @brief A camera that provides both RGB and Depth images
  */
-class RgbdCamera : public Camera, public RgbProvider, public DepthProvider {
+class RgbdCamera : public RgbCamera, public DepthCamera {
 public:
     virtual ~RgbdCamera() = default;
 };
