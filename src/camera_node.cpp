@@ -62,7 +62,7 @@ CameraNode::~CameraNode() {
 }
 
 void CameraNode::InitCameraExtrinsics() {
-    auto broadcaster = std::make_shared<tf2_ros::StaticTransformBroadcaster>(this);
+    broadcaster_ = std::make_shared<tf2_ros::StaticTransformBroadcaster>(this);
 
     CameraExtrinsics depth_extrinsics, rgb_extrinsics;
     camera_->GetDepthExtrinsics(depth_extrinsics);
@@ -104,7 +104,7 @@ void CameraNode::InitCameraExtrinsics() {
     depth_tf_msg.transform.rotation.z = q_depth.z();
     depth_tf_msg.transform.rotation.w = q_depth.w();
 
-    broadcaster->sendTransform(depth_tf_msg);
+    broadcaster_->sendTransform(depth_tf_msg);
 
     // Broadcast RGB Camera TF
     geometry_msgs::msg::TransformStamped rgb_tf_msg;
@@ -121,7 +121,7 @@ void CameraNode::InitCameraExtrinsics() {
     rgb_tf_msg.transform.rotation.z = q_rgb.z();
     rgb_tf_msg.transform.rotation.w = q_rgb.w();
 
-    broadcaster->sendTransform(rgb_tf_msg);
+    broadcaster_->sendTransform(rgb_tf_msg);
 
     RCLCPP_INFO(this->get_logger(), "Published camera extrinsics via TF");
 }
@@ -175,6 +175,10 @@ void CameraNode::InitCameraInfoMessages() {
 
     // Fill out Depth camera info message
     depth_info_msg_ = rgb_info_msg_;
+
+    // 480p depth image
+    depth_info_msg_.height = 480;
+    depth_info_msg_.width = 640;
 
     // Distortion model and coefficients
     depth_info_msg_.distortion_model = "plumb_bob";

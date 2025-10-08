@@ -9,6 +9,7 @@
 #include <cv_bridge/cv_bridge.hpp>
 #include <image_transport/image_transport.hpp>
 #include <sensor_msgs/msg/camera_info.hpp>
+#include <tf2_ros/static_transform_broadcaster.h>
 
 
 class CameraNode : public rclcpp::Node {
@@ -35,6 +36,7 @@ private:
     
     rclcpp::Publisher<sensor_msgs::msg::CameraInfo>::SharedPtr rgb_info_pub_;
     rclcpp::Publisher<sensor_msgs::msg::CameraInfo>::SharedPtr depth_info_pub_;
+    std::shared_ptr<tf2_ros::StaticTransformBroadcaster> broadcaster_;
     sensor_msgs::msg::CameraInfo rgb_info_msg_;
     sensor_msgs::msg::CameraInfo depth_info_msg_;
 
