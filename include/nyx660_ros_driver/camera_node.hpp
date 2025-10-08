@@ -49,6 +49,8 @@ private:
      * @note Header for each message still needs to be filled out before publishing
      */
     void InitCameraInfoMessages();
+
+    void TopicConfig();
 };
 
 #endif // CAMERA_NODE_HPP

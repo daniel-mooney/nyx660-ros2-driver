@@ -10,6 +10,8 @@ CameraNode::CameraNode(
     std::unique_ptr<RgbdCamera> camera,
     const std::string &camera_name
 ) : rclcpp::Node("nyx660"), camera_(std::move(camera)) {
+    RCLCPP_INFO(this->get_logger(), "Starting Nyx660 Camera Node");
+    TopicConfig();      // must get called before publishers
     // Setup publishers
     auto qos = rclcpp::SensorDataQoS();
 
@@ -208,4 +210,21 @@ void CameraNode::PublishFrames() {
         depth_info_msg_.header = header;
         depth_info_pub_->publish(depth_info_msg_);
     }
+}
+
+// TODO: kind of jank hardcoded function.
+void CameraNode::TopicConfig() {
+    const char *kDepthKey = "nyx660.depth.image_raw.enable_pub_plugins";
+    const char *kRgbKey = "nyx660.rgb.image_raw.enable_pub_plugins";
+
+    std::vector<std::string> depth_topics = {
+        "image_transport/compressedDepth",
+    };
+
+    std::vector<std::string> rgb_topics = {
+        "image_transport/compressed"
+    };
+
+    this->declare_parameter<std::vector<std::string>>(kDepthKey, depth_topics);
+    this->declare_parameter<std::vector<std::string>>(kRgbKey,   rgb_topics);
 }
