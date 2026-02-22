@@ -16,9 +16,6 @@ int Nyx660Driver::Connect() {
     ScStatus status = scInitialize();
     if (status != ScStatus::SC_OK) return status;
     
-
-    // status = scOpenDeviceByIP(ip_.c_str(), &handle_);
-    // if (status != ScStatus::SC_OK) return status;
     uint32_t device_count = 0;
     status = scGetDeviceCount(&device_count, 3000);
     if (status != ScStatus::SC_OK) return status;
@@ -38,18 +35,8 @@ int Nyx660Driver::Connect() {
     status = scSetFrameRate(handle_, 30);
     if (status != ScStatus::SC_OK) return status;
 
-    // // Don't default to JPEG stream, use uncompressed
-    // status = scSetColorPixelFormat(handle_, SC_PIXEL_FORMAT_BGR_888);
-    // if (status != ScStatus::SC_OK) return status;
-
     status = scStartStream(handle_);
     if (status != ScStatus::SC_OK) return status;
-
-    // // Enable frame transformations
-    // status = scSetTransformColorImgToDepthSensorEnabled(handle_, true);
-    // if (status != ScStatus::SC_OK) return status;
-
-    // status = scSetTransformDepthImgToColorSensorEnabled(handle_, true);
 
     return status;
 }

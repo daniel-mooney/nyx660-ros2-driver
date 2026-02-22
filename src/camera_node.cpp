@@ -1,4 +1,5 @@
 #include "nyx660_ros_driver/camera_node.hpp"
+
 #include <cv_bridge/cv_bridge.hpp>
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <tf2_ros/static_transform_broadcaster.hpp>
@@ -12,6 +13,7 @@ CameraNode::CameraNode(
 ) : rclcpp::Node("nyx660"), camera_(std::move(camera)) {
     RCLCPP_INFO(this->get_logger(), "Starting Nyx660 Camera Node");
     TopicConfig();      // must get called before publishers
+	
     // Setup publishers
     auto qos = rclcpp::SensorDataQoS();
 
